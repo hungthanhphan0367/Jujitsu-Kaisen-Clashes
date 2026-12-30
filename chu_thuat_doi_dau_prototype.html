@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chú Thuật Đối Đầu — Prototype</title>
+<style>
+:root{--cyan:#59d8ff;--violet:#a46bff;--red:#ff526a;--gold:#ffcc62}
+*{box-sizing:border-box}body{margin:0;background:#090d18;color:#fff;font-family:system-ui,Arial;overflow:hidden;touch-action:none}
+#game{width:100vw;height:100dvh;display:block;background:#101a2d}
+.panel{position:absolute;background:#0b1020df;border:1px solid #ffffff25;border-radius:14px;padding:12px;backdrop-filter:blur(8px)}
+#top{left:10px;right:10px;top:10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.health{width:32vw;max-width:360px;height:13px;background:#35394c;border:1px solid #ffffff50;border-radius:10px;overflow:hidden}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#18c96a,#a1ff7a)}
+#enemyfill{background:linear-gradient(90deg,#ff4d6d,#ff9c6c)}
+.name{font-size:clamp(11px,2.6vw,16px);font-weight:700;margin-bottom:4px}
+#timer{font-size:clamp(24px,6vw,38px);font-weight:900;text-shadow:0 0 15px #8bdcff}
+#menu{inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#080c18d9,#11182beF);z-index:5}
+#menu .inner{width:min(92vw,560px);padding:24px;border:1px solid #ffffff2b;border-radius:22px;background:#10182bd9}
+h1{font-size:clamp(25px,7vw,45px);margin:0 0 4px;letter-spacing:1px}small{color:#aab7d3}
+button,select{background:#18233d;color:white;border:1px solid #ffffff30;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px}
+button:active{transform:scale(.96);background:#30466d}
+#chars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.char{padding:10px 3px;font-size:clamp(10px,2.7vw,14px)}.char.sel{border-color:var(--cyan);box-shadow:0 0 12px #59d8ff60}
+#start{width:100%;background:linear-gradient(90deg,#673dba,#147db7);font-size:18px}
+#settings{right:10px;top:65px;display:flex;gap:6px;padding:7px}
+#controls{position:absolute;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#stick{width:118px;height:118px;border-radius:50%;border:2px solid #ffffff3b;background:#1c294b80;position:relative;pointer-events:auto}
+#nub{position:absolute;width:45px;height:45px;left:35px;top:35px;border-radius:50%;background:#b9d7ff80;border:1px solid #fff8}
+#buttons{display:grid;grid-template-columns:repeat(2,68px);gap:9px;pointer-events:auto}
+.skill{height:65px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#6c65b9,#202846);border:2px solid #a8a0ff90;font-size:11px;padding:5px;box-shadow:0 4px 15px #0008}
+.skill.ult{background:radial-gradient(circle at 30% 25%,#e9a94e,#6b2c52);border-color:#ffd66d}
+#cornerSub{position:absolute;bottom:145px;left:12px;max-width:45vw;font-size:12px;color:#e6eaff;background:#060a16a8;padding:5px 8px;border-radius:6px;opacity:.85}
+#hint{position:absolute;top:90px;left:50%;transform:translateX(-50%);font-size:12px;color:#d8e6ff;text-align:center}
+#result{display:none;inset:0;z-index:4;align-items:center;justify-content:center;text-align:center;background:#050817d9}
+@media(min-width:700px){#buttons{grid-template-columns:repeat(4,72px)}#controls{bottom:25px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="top">
+ <div><div class="name" id="pname">Yuji Itadori</div><div class="health"><div class="fill" id="pfill"></div></div></div>
+ <div id="timer">120</div>
+ <div style="text-align:right"><div class="name">Đối thủ AI</div><div class="health"><div class="fill" id="enemyfill"></div></div></div>
+</div>
+<div id="settings" class="panel"><select id="lang"><option value="vi">VI</option><option value="ja">日本語</option><option value="en">EN</option></select><button id="subtoggle">Sub ON</button><button id="sound">🔊</button></div>
+<div id="hint">Di chuyển bằng joystick • Chạm nút chiêu để chiến đấu</div>
+<div id="cornerSub">「行くぞ！」</div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="buttons">
+<button class="skill" data-skill="1">Chiêu 1<br>影袭</button><button class="skill" data-skill="2">Chiêu 2<br>破击</button>
+<button class="skill" data-skill="3">Chiêu 3<br>术式</button><button class="skill ult" data-skill="4">ULTIMATE<br>領域</button></div></div>
+<div id="menu" class="panel"><div class="inner"><h1>CHÚ THUẬT<br>ĐỐI ĐẦU</h1><small>2D Anime Fighting • Mobile Prototype</small><p>Chọn nhân vật</p><div id="chars">
+<button class="char sel" data-char="0">Yuji</button><button class="char" data-char="1">Megumi</button><button class="char" data-char="2">Gojo</button><button class="char" data-char="3">Yuta</button><button class="char" data-char="4">Sukuna</button></div>
+<p><small>Đấu AI • 3 hiệp • Mỗi hiệp 120 giây<br>Giọng anime / phụ đề góc là bản mô phỏng trong prototype</small></p><button id="start">BẮT ĐẦU TRẬN ĐẤU</button></div></div>
+<div id="result" class="panel"><div><h1 id="resultText">ROUND OVER</h1><button onclick="location.reload()">Chơi lại</button></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}resize();onresize=resize;
+const names=['Yuji Itadori','Megumi Fushiguro','Satoru Gojo','Yuta Okkotsu','Ryomen Sukuna'],colors=['#e95b63','#4c8dff','#d8e8ff','#d5d5e8','#c94d5d'];
+let chosen=0,started=false,sub=true,sound=true,round=1,time=120,pHp=100,eHp=100,pX=.28,eX=.72,attack=0,ult=0,move=0,fx=[],last=0;
+document.querySelectorAll('.char').forEach(b=>b.onclick=()=>{chosen=+b.dataset.char;document.querySelectorAll('.char').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('pname').textContent=names[chosen]});
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('menu').style.display='none';last=performance.now()};
+document.getElementById('subtoggle').onclick=()=>{sub=!sub;document.getElementById('cornerSub').style.display=sub?'block':'none';document.getElementById('subtoggle').textContent=sub?'Sub ON':'Sub OFF'};
+document.getElementById('sound').onclick=()=>{sound=!sound;document.getElementById('sound').textContent=sound?'🔊':'🔇'};
+document.getElementById('lang').onchange=e=>{let l=e.target.value;document.getElementById('hint').textContent=l==='ja'?'ジョイスティックで移動 • 技ボタンで攻撃':l==='en'?'Move with joystick • Tap skills to attack':'Di chuyển bằng joystick • Chạm nút chiêu để chiến đấu';document.getElementById('subtoggle').textContent=sub?(l==='ja'?'字幕 ON':l==='en'?'Sub ON':'Sub ON'):'Sub OFF'};
+document.querySelectorAll('.skill').forEach(b=>b.onclick=()=>{if(!started)return;let n=+b.dataset.skill;attack=.25;fx.push({x:pX,y:.66,life:.5,color:n===4?'#ffc65b':colors[chosen],r:n===4?100:55});eHp=Math.max(0,eHp-(n===4?18:7+Math.random()*5));if(n===4){ult=2;document.getElementById('cornerSub').textContent='「領域展開！」'}else document.getElementById('cornerSub').textContent=['「行くぞ！」','「影よ！」','「術式！」'][n-1];if(sound)beep(n===4?180:420)});
+function beep(f){try{let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.09)}catch(e){}}
+let joy=false,jx=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');stick.onpointerdown=e=>{joy=true;stick.setPointerCapture(e.pointerId);joymove(e)};stick.onpointermove=e=>{if(joy)joymove(e)};stick.onpointerup=stick.onpointercancel=()=>{joy=false;jx=0;nub.style.left='35px';nub.style.top='35px'};
+function joymove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.min(38,Math.hypot(x,y)),a=Math.atan2(y,x);jx=Math.cos(a)*m/38;nub.style.left=35+Math.cos(a)*m+'px';nub.style.top=35+Math.sin(a)*m+'px'}
+function draw(t){ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#101b35');grad.addColorStop(.7,'#263553');grad.addColorStop(1,'#111827');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+// ruined anime arena
+ctx.fillStyle='#17243b';for(let i=0;i<9;i++){let x=i*W/8;ctx.fillRect(x, H*.27, W*.035,H*.35);ctx.fillRect(x-W*.02,H*.25,W*.075,H*.035)}
+ctx.fillStyle='#39465e';ctx.beginPath();ctx.moveTo(0,H*.65);ctx.lineTo(W,H*.65);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+for(let i=0;i<12;i++){ctx.strokeStyle='#68748b40';ctx.beginPath();ctx.moveTo(i*W/11,H*.65);ctx.lineTo(i*W/11,H);ctx.stroke()}
+function fighter(x,col,face){let y=H*.65;ctx.save();ctx.translate(x*W,y);ctx.scale(face,1);ctx.fillStyle='#090d18';ctx.beginPath();ctx.ellipse(0,0,26,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-6,-10);ctx.lineTo(-15,-42);ctx.lineTo(-24,-26);ctx.moveTo(5,-10);ctx.lineTo(17,-35);ctx.moveTo(0,-52);ctx.lineTo(-8,-20);ctx.stroke();ctx.fillStyle=col;ctx.fillRect(-14,-65,28,36);ctx.fillStyle='#f1d4c5';ctx.beginPath();ctx.arc(0,-76,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111522';ctx.beginPath();ctx.moveTo(-14,-79);ctx.lineTo(-9,-94);ctx.lineTo(9,-91);ctx.lineTo(14,-77);ctx.fill();ctx.restore()}
+fighter(pX,colors[chosen],1);fighter(eX,'#e4e9ff',-1);
+fx=fx.filter(f=>f.life>0);fx.forEach(f=>{ctx.globalAlpha=f.life*2;ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x*W,f.y*H,f.r*(1-f.life),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;f.life-=.025});
+if(started){let dt=Math.min(.05,(t-last)/1000);last=t;time-=dt;if(jx)pX=Math.max(.1,Math.min(.9,pX+jx*dt*.7));eX+=(pX<eX?-.12:.12)*dt;if(Math.abs(pX-eX)<.14&&Math.random()<dt*.7)pHp=Math.max(0,pHp-1.3);if(time<=0||pHp<=0||eHp<=0){started=false;document.getElementById('result').style.display='flex';document.getElementById('resultText').textContent=pHp>eHp?'YOU WIN!':'ROUND OVER'}document.getElementById('timer').textContent=Math.ceil(time);document.getElementById('pfill').style.width=pHp+'%';document.getElementById('enemyfill').style.width=eHp+'%'}
+requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script></body></html>
